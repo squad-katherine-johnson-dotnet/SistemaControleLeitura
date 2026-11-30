@@ -126,6 +126,30 @@ public class EstanteController : BaseController
         }
     }
 
+    [HttpGet("estante/{id}/detalhes")]
+    public async Task<IActionResult> ObterDetalhesItemAsync(int id)
+    {
+        try
+        {
+            var detalhes = await _service.ObterDetalhesItemAsync(id, UsuarioId);
+
+            return Ok(new RespostaDto<EstanteItemDetalhesDto>
+            {
+                Sucesso = true,
+                Mensagem = "Detalhes do livro na estante consultados com sucesso.",
+                Dados = detalhes
+            });
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(Erro(ex.Message));
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(Erro(ex.Message));
+        }
+    }
+
     [HttpDelete("estante/{id}")]
     public async Task<IActionResult> RemoverLivroAsync(int id)
     {
