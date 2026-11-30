@@ -7,5 +7,6 @@ namespace SistemaControleLeitura.Application.DTOs {
         public int LeituraId { get; set; }
         public int Pagina { get; set; }
         public DateTime DataRegistro { get; set; }
+        public string PercentualConclusao { get; set; } = string.Empty;
     }
 }

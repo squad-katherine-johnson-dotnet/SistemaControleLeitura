@@ -208,13 +208,13 @@ namespace SistemaControleLeitura.Tests.Application {
 
         [Fact]
         public async Task ObterHistoricoAsync_DeveRetornarHistoricoComSucesso() {
+
             var leitura = CriarLeitura();
 
-            var historico = new List<RegistroProgresso>
-            {
-        new RegistroProgresso(1, 50, DateTime.Now),
-        new RegistroProgresso(1, 100, DateTime.Now)
-    };
+            var historico = new List<RegistroProgresso>{
+                new RegistroProgresso(1, 50, DateTime.Now),
+                new RegistroProgresso(1, 100, DateTime.Now)
+            };
 
             _repositoryMock
                 .Setup(r => r.ObterLeituraDoUsuarioAsync(1, 1, default))
@@ -224,15 +224,22 @@ namespace SistemaControleLeitura.Tests.Application {
                 .Setup(r => r.ObterHistoricoAsync(1, default))
                 .ReturnsAsync(historico);
 
+            _repositoryMock
+                .Setup(r => r.ObterTotalPaginasAsync(1, 1, default))
+                .ReturnsAsync(200);
+
             var resposta = await _progressoService.ObterHistoricoAsync(1, 1);
 
             Assert.Equal(2, resposta.Count);
             Assert.Equal(50, resposta[0].Pagina);
             Assert.Equal(100, resposta[1].Pagina);
+            Assert.Equal("25%", resposta[0].PercentualConclusao);
+            Assert.Equal("50%", resposta[1].PercentualConclusao);
         }
 
         [Fact]
         public async Task ObterHistoricoAsync_ComLeituraInexistente_DeveLancarExcecao() {
+
             _repositoryMock
                 .Setup(r => r.ObterLeituraDoUsuarioAsync(1, 1, default))
                 .ReturnsAsync((Leitura?)null);
@@ -251,6 +258,7 @@ namespace SistemaControleLeitura.Tests.Application {
 
         [Fact]
         public async Task ExcluirRegistroAsync_DeveRestaurarProgressoAnterior() {
+
             var leitura = CriarLeitura();
             leitura.ProgressoAtual = 100;
 
@@ -306,6 +314,7 @@ namespace SistemaControleLeitura.Tests.Application {
 
         [Fact]
         public async Task ExcluirRegistroAsync_ComApenasUmRegistro_DeveZerarProgresso() {
+
             var leitura = CriarLeitura();
             leitura.ProgressoAtual = 50;
 
@@ -343,6 +352,7 @@ namespace SistemaControleLeitura.Tests.Application {
 
         [Fact]
         public async Task ExcluirRegistroAsync_ComLeituraConcluida_DeveRetornarParaLendo() {
+
             var leitura = CriarLeitura();
             leitura.Status = StatusLeitura.Lido;
             leitura.ProgressoAtual = 256;
@@ -379,6 +389,7 @@ namespace SistemaControleLeitura.Tests.Application {
 
         [Fact]
         public async Task ExcluirRegistroAsync_ComLeituraInexistente_DeveLancarExcecao() {
+
             _repositoryMock
                 .Setup(r => r.ObterLeituraDoUsuarioAsync(1, 1, default))
                 .ReturnsAsync((Leitura?)null);
@@ -397,6 +408,7 @@ namespace SistemaControleLeitura.Tests.Application {
 
         [Fact]
         public async Task ExcluirRegistroAsync_SemRegistros_DeveLancarExcecao() {
+
             var leitura = CriarLeitura();
 
             _repositoryMock

@@ -51,7 +51,8 @@ namespace SistemaControleLeitura.Application.Services {
                 Id = progressoRegistro.Id,
                 LeituraId = idLeitura,
                 Pagina = dto.Pagina,
-                DataRegistro = progressoRegistro.DataRegistro
+                DataRegistro = progressoRegistro.DataRegistro,
+                PercentualConclusao = $"{CalcularPercentual(dto.Pagina, totalPaginas.Value):0}%"
             };
 
             return resposta;
@@ -102,6 +103,11 @@ namespace SistemaControleLeitura.Application.Services {
             if (leitura == null)
                 throw new KeyNotFoundException("Leitura não encontrada.");
 
+            var totalPaginas = await _progressoRepository.ObterTotalPaginasAsync(idLeitura, idUsuario);
+
+            if (totalPaginas == null)
+                throw new KeyNotFoundException("Livro não encontrado.");
+
             var historico = await _progressoRepository.ObterHistoricoAsync(idLeitura);
 
             var resposta = new List<ProgressoRespostaDto>();
@@ -113,10 +119,15 @@ namespace SistemaControleLeitura.Application.Services {
                     LeituraId = registro.LeituraId,
                     Pagina = registro.Pagina,
                     DataRegistro = registro.DataRegistro,
+                    PercentualConclusao = $"{CalcularPercentual(registro.Pagina, totalPaginas.Value):0}%"
                 };
                 resposta.Add(progresso);
             }
             return resposta;
+        }
+
+        private static decimal CalcularPercentual(int pagina, int totalPaginas) {
+            return Math.Round((decimal)pagina / totalPaginas * 100, 0);
         }
     }
 }
