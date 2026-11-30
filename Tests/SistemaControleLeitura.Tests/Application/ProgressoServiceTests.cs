@@ -68,6 +68,39 @@ namespace SistemaControleLeitura.Tests.Application {
                 Times.Once);
         }
 
+
+        [Fact]
+        public async Task AdicionarRegistroAsync_DeveRetornarPercentualDeConclusao() {
+            var leitura = CriarLeitura();
+
+            _repositoryMock
+                .Setup(r => r.ObterLeituraDoUsuarioAsync(1, 1))
+                .ReturnsAsync(leitura);
+
+            _repositoryMock
+                .Setup(r => r.ObterTotalPaginasAsync(1, 1))
+                .ReturnsAsync(200);
+
+            _repositoryMock
+                .Setup(r => r.ObterUltimoRegistroAsync(1))
+                .ReturnsAsync((RegistroProgresso?)null);
+
+            _repositoryMock
+                .Setup(r => r.AdicionarRegistroAsync(It.IsAny<RegistroProgresso>()))
+                .Returns(Task.CompletedTask);
+
+            _repositoryMock
+                .Setup(r => r.SalvarAlteracoesAsync())
+                .Returns(Task.CompletedTask);
+
+            var dto = new ProgressoRegistroDto { Pagina = 50 };
+
+            var resultado = await _progressoService.AdicionarRegistroAsync(1, 1, dto);
+
+            Assert.Equal("25%", resultado.PercentualConclusao);
+        }
+
+
         [Fact]
         public async Task AdicionarRegistroAsync_ComPaginaAcimaDoTotal_DeveLancarExcecao() {
             var leitura = CriarLeitura();
@@ -90,6 +123,43 @@ namespace SistemaControleLeitura.Tests.Application {
             _repositoryMock.Verify(
                 r => r.AdicionarRegistroAsync(It.IsAny<RegistroProgresso>()),
                 Times.Never);
+        }
+
+        [Fact]
+        public async Task AdicionarRegistroAsync_DeveAceitarPaginaIgualAoTotalDePaginas() {
+            var leitura = CriarLeitura();
+
+            _repositoryMock
+                .Setup(r => r.ObterLeituraDoUsuarioAsync(1, 1))
+                .ReturnsAsync(leitura);
+
+            _repositoryMock
+                .Setup(r => r.ObterTotalPaginasAsync(1, 1))
+                .ReturnsAsync(200);
+
+            _repositoryMock
+                .Setup(r => r.ObterUltimoRegistroAsync(1))
+                .ReturnsAsync((RegistroProgresso?)null);
+
+            _repositoryMock
+                .Setup(r => r.AdicionarRegistroAsync(It.IsAny<RegistroProgresso>()))
+                .Returns(Task.CompletedTask);
+
+            _repositoryMock
+                .Setup(r => r.SalvarAlteracoesAsync())
+                .Returns(Task.CompletedTask);
+
+            var dto = new ProgressoRegistroDto { Pagina = 200 };
+
+            var resultado = await _progressoService.AdicionarRegistroAsync(1, 1, dto);
+
+            Assert.Equal(200, leitura.ProgressoAtual);
+            Assert.Equal(200, resultado.Pagina);
+            Assert.Equal("100%", resultado.PercentualConclusao);
+
+            _repositoryMock.Verify(
+                r => r.AdicionarRegistroAsync(It.IsAny<RegistroProgresso>()),
+                Times.Once);
         }
 
         [Fact]
@@ -310,6 +380,78 @@ namespace SistemaControleLeitura.Tests.Application {
                 r => r.SalvarAlteracoesAsync(default),
                 Times.Once
             );
+        }
+
+        [Fact]
+        public async Task AdicionarRegistroAsync_DevePermitirNovoRegistroAposExcluirUltimo() {
+            var leitura = CriarLeitura();
+            leitura.ProgressoAtual = 100;
+
+            var registroAnterior = new RegistroProgresso(1, 50, DateTime.Now);
+            var ultimoRegistro = new RegistroProgresso(1, 100, DateTime.Now);
+
+            typeof(RegistroProgresso)
+                .GetProperty("Id")!
+                .SetValue(registroAnterior, 1);
+
+            typeof(RegistroProgresso)
+                .GetProperty("Id")!
+                .SetValue(ultimoRegistro, 2);
+
+            _repositoryMock
+                .Setup(r => r.ObterLeituraDoUsuarioAsync(1, 1, default))
+                .ReturnsAsync(leitura);
+
+            _repositoryMock
+                .SetupSequence(r => r.ObterUltimoRegistroAsync(1, default))
+                .ReturnsAsync(ultimoRegistro)
+                .ReturnsAsync(registroAnterior);
+
+            _repositoryMock
+                .Setup(r => r.ObterHistoricoAsync(1, default))
+                .ReturnsAsync(new List<RegistroProgresso>
+                {
+            registroAnterior,
+            ultimoRegistro
+                });
+
+            _repositoryMock
+                .Setup(r => r.ObterTotalPaginasAsync(1, 1, default))
+                .ReturnsAsync(200);
+
+            _repositoryMock
+                .Setup(r => r.ExcluirRegistroAsync(ultimoRegistro, default))
+                .Returns(Task.CompletedTask);
+
+            _repositoryMock
+                .Setup(r => r.AdicionarRegistroAsync(It.IsAny<RegistroProgresso>(), default))
+                .Returns(Task.CompletedTask);
+
+            _repositoryMock
+                .Setup(r => r.SalvarAlteracoesAsync(default))
+                .Returns(Task.CompletedTask);
+
+            await _progressoService.ExcluirRegistroAsync(1, 1);
+
+            var dto = new ProgressoRegistroDto { Pagina = 80 };
+
+            var resultado = await _progressoService.AdicionarRegistroAsync(1, 1, dto);
+
+            Assert.Equal(80, leitura.ProgressoAtual);
+            Assert.Equal(80, resultado.Pagina);
+            Assert.Equal("40%", resultado.PercentualConclusao);
+
+            _repositoryMock.Verify(
+                r => r.ExcluirRegistroAsync(ultimoRegistro, default),
+                Times.Once);
+
+            _repositoryMock.Verify(
+                r => r.AdicionarRegistroAsync(It.IsAny<RegistroProgresso>(), default),
+                Times.Once);
+
+            _repositoryMock.Verify(
+                r => r.SalvarAlteracoesAsync(default),
+                Times.Exactly(2));
         }
 
         [Fact]
