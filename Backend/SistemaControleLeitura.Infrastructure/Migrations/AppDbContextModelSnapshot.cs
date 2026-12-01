@@ -17,6 +17,61 @@ namespace SistemaControleLeitura.Infrastructure.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.14");
 
+            modelBuilder.Entity("SistemaControleLeitura.Domain.Entities.CategoriaDesejo", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("UsuarioId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UsuarioId");
+
+                    b.ToTable("CategoriasDesejo");
+                });
+
+            modelBuilder.Entity("SistemaControleLeitura.Domain.Entities.DesejoLeitura", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Autor")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("CategoriaId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("DataAdicao")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Titulo")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("UsuarioId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CategoriaId");
+
+                    b.HasIndex("UsuarioId");
+
+                    b.ToTable("DesejosLeitura");
+                });
+
             modelBuilder.Entity("SistemaControleLeitura.Domain.Entities.ItemEstante", b =>
                 {
                     b.Property<int>("Id")
@@ -147,6 +202,32 @@ namespace SistemaControleLeitura.Infrastructure.Migrations
                     b.ToTable("Usuarios");
                 });
 
+            modelBuilder.Entity("SistemaControleLeitura.Domain.Entities.CategoriaDesejo", b =>
+                {
+                    b.HasOne("SistemaControleLeitura.Domain.Entities.Usuario", null)
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SistemaControleLeitura.Domain.Entities.DesejoLeitura", b =>
+                {
+                    b.HasOne("SistemaControleLeitura.Domain.Entities.CategoriaDesejo", "Categoria")
+                        .WithMany("Desejos")
+                        .HasForeignKey("CategoriaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SistemaControleLeitura.Domain.Entities.Usuario", null)
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Categoria");
+                });
+
             modelBuilder.Entity("SistemaControleLeitura.Domain.Entities.ItemEstante", b =>
                 {
                     b.HasOne("SistemaControleLeitura.Domain.Entities.Livro", null)
@@ -181,6 +262,11 @@ namespace SistemaControleLeitura.Infrastructure.Migrations
                         .HasForeignKey("UsuarioId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("SistemaControleLeitura.Domain.Entities.CategoriaDesejo", b =>
+                {
+                    b.Navigation("Desejos");
                 });
 #pragma warning restore 612, 618
         }

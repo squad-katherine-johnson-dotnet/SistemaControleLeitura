@@ -7,14 +7,16 @@ public class AppDbContext : DbContext
     public AppDbContext(DbContextOptions<AppDbContext> options)
     : base(options)
     {
-        
+
     }
 
-    public DbSet<Usuario> Usuarios { get; set;} = null!;
-    public DbSet<Livro> Livros { get; set;} = null!;
-    public DbSet<Leitura> Leituras { get; set;} = null!;
-    public DbSet<MetaAnual> MetasAnuais { get; set;} = null!;
-    public DbSet<ItemEstante> ItensEstante { get; set;} = null!;
+    public DbSet<Usuario> Usuarios { get; set; } = null!;
+    public DbSet<Livro> Livros { get; set; } = null!;
+    public DbSet<Leitura> Leituras { get; set; } = null!;
+    public DbSet<MetaAnual> MetasAnuais { get; set; } = null!;
+    public DbSet<ItemEstante> ItensEstante { get; set; } = null!;
+    public DbSet<DesejoLeitura> DesejosLeitura { get; set; } = null!;
+    public DbSet<CategoriaDesejo> CategoriasDesejo { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -22,7 +24,8 @@ public class AppDbContext : DbContext
 
         // Não permite que o email se repita
 
-        modelBuilder.Entity<Usuario>(entity => {
+        modelBuilder.Entity<Usuario>(entity =>
+        {
             entity.HasKey(p => p.IdUsuario);
             entity.Property(p => p.Nome).IsRequired().HasMaxLength(120);
             entity.Property(p => p.Email).IsRequired().HasMaxLength(254);
@@ -36,7 +39,7 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<Livro>()
         .HasOne<Usuario>()
         .WithMany()
-        .HasForeignKey(livro =>livro.UsuarioId);
+        .HasForeignKey(livro => livro.UsuarioId);
 
         // Cada ciclo de leitura pertence a 1 livro
         // 1 livro pode ter varios ciclos (releituras)
@@ -56,7 +59,7 @@ public class AppDbContext : DbContext
         // Nao deixa uma usuaria com duas metas para o mesmo ano
 
         modelBuilder.Entity<MetaAnual>()
-        .HasIndex(meta => new { meta.UsuarioId, meta.Ano }) 
+        .HasIndex(meta => new { meta.UsuarioId, meta.Ano })
         .IsUnique();
 
         // cada mta pertence a uma usuaria
@@ -77,7 +80,47 @@ public class AppDbContext : DbContext
         .HasForeignKey<ItemEstante>(item => item.LivroId)
         .OnDelete(DeleteBehavior.Restrict);
 
-    
+        // Categorias personalizadas da lista de desejos
+        modelBuilder.Entity<CategoriaDesejo>(entity =>
+        {
+            entity.HasKey(c => c.Id);
+
+            entity.Property(c => c.Nome)
+                .IsRequired()
+                .HasMaxLength(80);
+
+            entity.HasOne<Usuario>()
+                .WithMany()
+                .HasForeignKey(c => c.UsuarioId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // Livros desejados independentes da biblioteca pessoal
+        modelBuilder.Entity<DesejoLeitura>(entity =>
+        {
+            entity.HasKey(d => d.Id);
+
+            entity.Property(d => d.Titulo)
+                .IsRequired()
+                .HasMaxLength(120);
+
+            entity.Property(d => d.Autor)
+                .IsRequired()
+                .HasMaxLength(120);
+
+            entity.Property(d => d.DataAdicao)
+                .IsRequired();
+
+            entity.HasOne<Usuario>()
+                .WithMany()
+                .HasForeignKey(d => d.UsuarioId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(d => d.Categoria)
+                .WithMany(c => c.Desejos)
+                .HasForeignKey(d => d.CategoriaId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
 
     }
 }

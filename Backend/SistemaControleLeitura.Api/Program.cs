@@ -108,6 +108,13 @@ builder.Services.AddScoped<IMetaAnualService, MetaAnualService>();
 builder.Services.AddScoped<IEstanteRepository, EstanteRepository>();
 builder.Services.AddScoped<IEstanteService, EstanteService>();
 
+// Lista de desejos
+builder.Services.AddScoped<ICategoriaDesejoRepository, CategoriaDesejoRepository>();
+builder.Services.AddScoped<IDesejoLeituraRepository, DesejoLeituraRepository>();
+
+builder.Services.AddScoped<ICategoriaDesejoService, CategoriaDesejoService>();
+builder.Services.AddScoped<IDesejoLeituraService, DesejoLeituraService>();
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
