@@ -22,6 +22,10 @@ public interface IEstanteService
         string? status,
         int? ano);
 
+    Task<EstanteItemDetalhesDto> ObterDetalhesItemAsync(
+        int itemId,
+        int usuarioId);
+
     Task RemoverLivroAsync(
         int itemId,
         int usuarioId);

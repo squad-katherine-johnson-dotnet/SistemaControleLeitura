@@ -469,4 +469,90 @@ public class EstanteServiceTests
         await Assert.ThrowsAsync<KeyNotFoundException>(
             () => _service.RemoverLivroAsync(99, 1));
     }
+
+    [Fact]
+    public async Task ObterDetalhesItemAsync_DeveRetornarDetalhesCompletosComSucesso()
+    {
+        var dataAdicao = new DateTime(2026, 1, 5);
+        var dataInicio = new DateTime(2026, 1, 10);
+        var dataTermino = new DateTime(2026, 1, 20);
+
+        var item = new ItemEstante
+        {
+            Id = 1,
+            LivroId = 1,
+            DataAdicao = dataAdicao
+        };
+        var livro = CriarLivro();
+        var leitura = CriarLeitura(StatusLeitura.Lido);
+        leitura.DataInicio = dataInicio;
+        leitura.DataTermino = dataTermino;
+        leitura.ProgressoAtual = 256;
+
+        _repositoryMock
+            .Setup(r => r.ObterItemComUltimaLeituraAsync(1, 1))
+            .ReturnsAsync((item, livro, leitura));
+
+        var resultado = await _service.ObterDetalhesItemAsync(1, 1);
+
+        Assert.Equal(1, resultado.ItemEstanteId);
+        Assert.Equal(1, resultado.LivroId);
+        Assert.Equal(1, resultado.LeituraId);
+        Assert.Equal("Dom Casmurro", resultado.Titulo);
+        Assert.Equal("Machado de Assis", resultado.Autor);
+        Assert.Equal(256, resultado.NumeroPaginas);
+        Assert.Equal("Lido", resultado.Status);
+        Assert.Equal(dataAdicao, resultado.DataAdicao);
+        Assert.Equal(dataInicio, resultado.DataInicio);
+        Assert.Equal(dataTermino, resultado.DataTermino);
+        Assert.Equal(256, resultado.ProgressoAtual);
+        Assert.Null(resultado.Avaliacao);
+    }
+
+    [Fact]
+    public async Task ObterDetalhesItemAsync_ComCamposOpcionaisNulos_DeveRetornarComSucesso()
+    {
+        var dataAdicao = new DateTime(2026, 1, 5);
+
+        var item = new ItemEstante
+        {
+            Id = 1,
+            LivroId = 1,
+            DataAdicao = dataAdicao
+        };
+        var livro = CriarLivro();
+        var leitura = CriarLeitura(StatusLeitura.QueroLer);
+        leitura.ProgressoAtual = 0;
+
+        _repositoryMock
+            .Setup(r => r.ObterItemComUltimaLeituraAsync(1, 1))
+            .ReturnsAsync((item, livro, leitura));
+
+        var resultado = await _service.ObterDetalhesItemAsync(1, 1);
+
+        Assert.Equal("Quero ler", resultado.Status);
+        Assert.Equal(0, resultado.ProgressoAtual);
+        Assert.Null(resultado.DataInicio);
+        Assert.Null(resultado.DataTermino);
+        Assert.Null(resultado.Avaliacao);
+    }
+
+    [Fact]
+    public async Task ObterDetalhesItemAsync_ComIdInvalido_DeveLancarExcecao()
+    {
+        await Assert.ThrowsAsync<ArgumentException>(
+            () => _service.ObterDetalhesItemAsync(0, 1));
+    }
+
+    [Fact]
+    public async Task ObterDetalhesItemAsync_ComItemInexistenteOuDeOutroUsuario_DeveLancarExcecao()
+    {
+        _repositoryMock
+            .Setup(r => r.ObterItemComUltimaLeituraAsync(99, 1))
+            .ReturnsAsync(((ItemEstante?)null, (Livro?)null, (Leitura?)null));
+
+        await Assert.ThrowsAsync<KeyNotFoundException>(
+            () => _service.ObterDetalhesItemAsync(99, 1));
+    }
+
 }
