@@ -15,6 +15,7 @@ public class AppDbContext : DbContext
     public DbSet<Leitura> Leituras { get; set;} = null!;
     public DbSet<MetaAnual> MetasAnuais { get; set;} = null!;
     public DbSet<ItemEstante> ItensEstante { get; set;} = null!;
+    public DbSet<RegistroProgresso> RegistrosProgresso { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -77,7 +78,14 @@ public class AppDbContext : DbContext
         .HasForeignKey<ItemEstante>(item => item.LivroId)
         .OnDelete(DeleteBehavior.Restrict);
 
-    
-
+        modelBuilder.Entity<RegistroProgresso>(entity => { 
+            entity.HasKey(r => r.Id);
+            entity.Property(r => r.Pagina).IsRequired();
+            entity.Property(r => r.DataRegistro).IsRequired();
+            entity.HasOne<Leitura>()
+            .WithMany()
+            .HasForeignKey(r => r.LeituraId)
+            .OnDelete(DeleteBehavior.Cascade);
+            });
     }
 }
