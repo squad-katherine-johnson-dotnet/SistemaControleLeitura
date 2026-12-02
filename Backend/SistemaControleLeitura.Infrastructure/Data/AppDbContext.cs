@@ -90,5 +90,46 @@ public class AppDbContext : DbContext
             .HasForeignKey(r => r.LeituraId)
             .OnDelete(DeleteBehavior.Cascade);
             });
+
+        modelBuilder.Entity<CategoriaDesejo>(entity =>
+        {
+            entity.HasKey(c => c.Id);
+
+            entity.Property(c => c.Nome)
+                .IsRequired()
+                .HasMaxLength(80);
+
+            entity.HasOne<Usuario>()
+                .WithMany()
+                .HasForeignKey(c => c.UsuarioId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // Livros desejados independentes da biblioteca pessoal
+        modelBuilder.Entity<DesejoLeitura>(entity =>
+        {
+            entity.HasKey(d => d.Id);
+
+            entity.Property(d => d.Titulo)
+                .IsRequired()
+                .HasMaxLength(120);
+
+            entity.Property(d => d.Autor)
+                .IsRequired()
+                .HasMaxLength(120);
+
+            entity.Property(d => d.DataAdicao)
+                .IsRequired();
+
+            entity.HasOne<Usuario>()
+                .WithMany()
+                .HasForeignKey(d => d.UsuarioId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(d => d.Categoria)
+                .WithMany(c => c.Desejos)
+                .HasForeignKey(d => d.CategoriaId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
     }
 }
