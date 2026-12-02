@@ -17,6 +17,7 @@ public class AppDbContext : DbContext
     public DbSet<ItemEstante> ItensEstante { get; set; } = null!;
     public DbSet<DesejoLeitura> DesejosLeitura { get; set; } = null!;
     public DbSet<CategoriaDesejo> CategoriasDesejo { get; set; } = null!;
+    public DbSet<RegistroProgresso> RegistrosProgresso { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -80,47 +81,14 @@ public class AppDbContext : DbContext
         .HasForeignKey<ItemEstante>(item => item.LivroId)
         .OnDelete(DeleteBehavior.Restrict);
 
-        // Categorias personalizadas da lista de desejos
-        modelBuilder.Entity<CategoriaDesejo>(entity =>
-        {
-            entity.HasKey(c => c.Id);
-
-            entity.Property(c => c.Nome)
-                .IsRequired()
-                .HasMaxLength(80);
-
-            entity.HasOne<Usuario>()
-                .WithMany()
-                .HasForeignKey(c => c.UsuarioId)
-                .OnDelete(DeleteBehavior.Cascade);
-        });
-
-        // Livros desejados independentes da biblioteca pessoal
-        modelBuilder.Entity<DesejoLeitura>(entity =>
-        {
-            entity.HasKey(d => d.Id);
-
-            entity.Property(d => d.Titulo)
-                .IsRequired()
-                .HasMaxLength(120);
-
-            entity.Property(d => d.Autor)
-                .IsRequired()
-                .HasMaxLength(120);
-
-            entity.Property(d => d.DataAdicao)
-                .IsRequired();
-
-            entity.HasOne<Usuario>()
-                .WithMany()
-                .HasForeignKey(d => d.UsuarioId)
-                .OnDelete(DeleteBehavior.Cascade);
-
-            entity.HasOne(d => d.Categoria)
-                .WithMany(c => c.Desejos)
-                .HasForeignKey(d => d.CategoriaId)
-                .OnDelete(DeleteBehavior.Restrict);
-        });
-
+        modelBuilder.Entity<RegistroProgresso>(entity => { 
+            entity.HasKey(r => r.Id);
+            entity.Property(r => r.Pagina).IsRequired();
+            entity.Property(r => r.DataRegistro).IsRequired();
+            entity.HasOne<Leitura>()
+            .WithMany()
+            .HasForeignKey(r => r.LeituraId)
+            .OnDelete(DeleteBehavior.Cascade);
+            });
     }
 }

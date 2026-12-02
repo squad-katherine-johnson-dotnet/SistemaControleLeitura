@@ -247,6 +247,33 @@ public class EstanteService : IEstanteService
         }).ToList();
     }
 
+    public async Task<EstanteItemDetalhesDto> ObterDetalhesItemAsync(int itemId, int usuarioId)
+    {
+        if (itemId <= 0)
+            throw new ArgumentException("ID do item da estante inválido.");
+
+        var resultado = await _repository.ObterItemComUltimaLeituraAsync(itemId, usuarioId);
+
+        if (resultado.Item == null || resultado.Livro == null || resultado.UltimaLeitura == null)
+            throw new KeyNotFoundException("Livro não encontrado na estante.");
+
+        return new EstanteItemDetalhesDto
+        {
+            ItemEstanteId = resultado.Item.Id,
+            LivroId = resultado.Livro.Id,
+            LeituraId = resultado.UltimaLeitura.Id,
+            Titulo = resultado.Livro.Titulo,
+            Autor = resultado.Livro.Autor,
+            NumeroPaginas = resultado.Livro.NumeroPaginas,
+            Status = FormatarStatus(resultado.UltimaLeitura.Status),
+            DataAdicao = resultado.Item.DataAdicao,
+            DataInicio = resultado.UltimaLeitura.DataInicio,
+            DataTermino = resultado.UltimaLeitura.DataTermino,
+            ProgressoAtual = resultado.UltimaLeitura.ProgressoAtual,
+            Avaliacao = null
+        };
+    }
+
     public async Task RemoverLivroAsync(int itemId, int usuarioId)
     {
         var resultado = await _repository

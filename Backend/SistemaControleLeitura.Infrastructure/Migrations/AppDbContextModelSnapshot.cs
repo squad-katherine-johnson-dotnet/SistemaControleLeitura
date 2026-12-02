@@ -173,6 +173,28 @@ namespace SistemaControleLeitura.Infrastructure.Migrations
                     b.ToTable("MetasAnuais");
                 });
 
+            modelBuilder.Entity("SistemaControleLeitura.Domain.Entities.RegistroProgresso", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("DataRegistro")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("LeituraId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Pagina")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LeituraId");
+
+                    b.ToTable("RegistrosProgresso");
+                });
+
             modelBuilder.Entity("SistemaControleLeitura.Domain.Entities.Usuario", b =>
                 {
                     b.Property<int>("IdUsuario")
@@ -260,6 +282,15 @@ namespace SistemaControleLeitura.Infrastructure.Migrations
                     b.HasOne("SistemaControleLeitura.Domain.Entities.Usuario", null)
                         .WithMany()
                         .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SistemaControleLeitura.Domain.Entities.RegistroProgresso", b =>
+                {
+                    b.HasOne("SistemaControleLeitura.Domain.Entities.Leitura", null)
+                        .WithMany()
+                        .HasForeignKey("LeituraId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

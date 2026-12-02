@@ -105,8 +105,13 @@ builder.Services.AddScoped<ILivroService, LivroService>();
 builder.Services.AddScoped<IMetaAnualRepository, MetaAnualRepository>();
 builder.Services.AddScoped<IMetaAnualService, MetaAnualService>();
 
+// Estante
 builder.Services.AddScoped<IEstanteRepository, EstanteRepository>();
 builder.Services.AddScoped<IEstanteService, EstanteService>();
+
+// Progresso
+builder.Services.AddScoped<IProgressoService, ProgressoService>();
+builder.Services.AddScoped<IProgressoRepository, ProgressoRepository>();
 
 // Lista de desejos
 builder.Services.AddScoped<ICategoriaDesejoRepository, CategoriaDesejoRepository>();

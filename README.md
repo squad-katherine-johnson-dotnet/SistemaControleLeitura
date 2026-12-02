@@ -131,6 +131,16 @@ Com a API em execução, acesse `/swagger` no endereço informado pelo terminal 
 - Cálculo do percentual de progresso.
 - Cálculo da média mensal necessária para atingir a meta.
 
+### Progresso por páginas
+
+- Registro do progresso da leitura por página.
+- Validação do número de páginas informado em relação ao total do livro.
+- Consulta ao histórico de progresso.
+- Cálculo do percentual de conclusão da leitura.
+- Exclusão do último registro de progresso, permitindo corrigir lançamentos.
+- Restauração do progresso anterior após a exclusão.
+- Retorno do status de Lido para Lendo quando o último registro é excluído.
+
 ## 📌 Regras de Negócio
 
 - O fluxo de leitura segue a ordem **Quero ler → Lendo → Lido**.
@@ -143,6 +153,12 @@ Com a API em execução, acesse `/swagger` no endereço informado pelo terminal 
 - Livros que estão na estante não podem ser excluídos.
 - Cada usuária pode visualizar e gerenciar somente seus próprios dados.
 - O e-mail deve ser único e a senha deve possuir no mínimo 8 caracteres.
+- O progresso informado deve ser maior que zero e não pode ultrapassar o total de páginas do livro.
+- Cada novo registro deve indicar uma página superior à do último progresso registrado.
+- O percentual de conclusão é calculado com base na página atual em relação ao total de páginas do livro.
+- A pessoa pode consultar seu histórico de progresso e excluir somente o registro mais recente.
+- Ao excluir o último registro, o progresso atual retorna à página do registro anterior ou a zero, caso não existam registros restantes.
+- Se a leitura estiver com status Lido, a exclusão do último registro de progresso faz o status retornar para Lendo.
 
 ## 📌 Endpoints da API
 
@@ -182,6 +198,14 @@ Os endpoints abaixo estão documentados no Swagger. As rotas protegidas exigem a
 | `PUT` | `/api/metas/{ano}` | Define ou atualiza a meta de leitura de um ano. |
 | `GET` | `/api/metas/{ano}/progresso` | Consulta o progresso da meta anual. |
 
+### Progresso da leitura
+
+| Método | Endpoint | Descrição |
+|---|---|---|
+| `POST` | `/api/leituras/{id}/progresso` | Registra uma nova página alcançada na leitura. |
+| `GET` | `/api/leituras/{id}/progresso` | Consulta o histórico de progresso da leitura. |
+| `DELETE` | `/api/leituras/{id}/progresso/ultimo` | Exclui o registro mais recente de progresso. |
+
 A documentação interativa, incluindo parâmetros e formatos de requisição e resposta, está disponível pelo Swagger durante a execução da API.
 
 
@@ -204,12 +228,13 @@ O domínio é composto pelas entidades principais:
 - **ItemEstante:** representa a presença de um livro na estante.
 - **Leitura:** representa cada ciclo de leitura de um livro.
 - **MetaAnual:** armazena a meta definida para determinado ano.
+- **RegistroProgresso:** armazena o histórico de páginas alcançadas em cada leitura.
 
 A separação entre `ItemEstante` e `Leitura` permite que um livro permaneça uma única vez na estante e tenha vários ciclos de leitura ao longo do tempo.
 
 O status é armazenado na entidade `Leitura`, evitando duplicidade de informações. O status atual é determinado pela leitura mais recente.
 
-A avaliação com nota e comentário, busca por autora e catálogo compartilhado foram definidos como funcionalidades extras, fora do MVP.
+A entidade `Leitura` também armazena o progresso atual em páginas por meio da propriedade `ProgressoAtual`. Os registros da entidade `RegistroProgresso` preservam o histórico de evolução da leitura.
 
 ## 👩‍💻 Integrantes e Contribuições
 
