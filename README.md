@@ -141,6 +141,13 @@ Com a API em execução, acesse `/swagger` no endereço informado pelo terminal 
 - Restauração do progresso anterior após a exclusão.
 - Retorno do status de Lido para Lendo quando o último registro é excluído.
 
+### Avaliações
+
+- Cadastro de avaliação (nota de 1 a 5 estrelas, no estilo Goodreads, e resenha opcional) para livros com status Lido.
+- Consulta, edição e exclusão da avaliação de um livro da estante.
+- A resposta inclui a nota também em estrelas (ex.: `★★★★☆`).
+- Exibição da avaliação na consulta detalhada do item da estante.
+
 ## 📌 Regras de Negócio
 
 - O fluxo de leitura segue a ordem **Quero ler → Lendo → Lido**.
@@ -159,6 +166,11 @@ Com a API em execução, acesse `/swagger` no endereço informado pelo terminal 
 - A pessoa pode consultar seu histórico de progresso e excluir somente o registro mais recente.
 - Ao excluir o último registro, o progresso atual retorna à página do registro anterior ou a zero, caso não existam registros restantes.
 - Se a leitura estiver com status Lido, a exclusão do último registro de progresso faz o status retornar para Lendo.
+- Só é possível avaliar um livro cuja leitura mais recente esteja com status Lido.
+- A nota é um número inteiro de 1 a 5; o comentário é opcional e tem no máximo 2000 caracteres.
+- Cada item da estante possui no máximo uma avaliação; para alterá-la, usa-se a edição.
+- A avaliação pode ser editada e excluída mesmo que uma releitura já tenha começado.
+- Ao remover um livro da estante, a avaliação dele também é removida.
 
 ## 📌 Endpoints da API
 
@@ -224,6 +236,17 @@ Os endpoints abaixo estão documentados no Swagger. As rotas protegidas exigem a
 | `GET` | `/api/desejos?categoriaId={id}` | Filtra os livros da lista de desejos por categoria. |
 | `DELETE` | `/api/desejos/{id}` | Remove um livro da lista de desejos. |
 
+### Avaliações
+
+O identificador usado nas rotas é o `itemEstanteId` (o item do livro na estante).
+
+| Método | Endpoint | Descrição |
+|---|---|---|
+| `POST` | `/api/avaliacoes` | Avalia um livro lido (`itemEstanteId`, `nota`, `comentario`). |
+| `GET` | `/api/avaliacoes/{itemEstanteId}` | Consulta a avaliação de um livro. |
+| `PUT` | `/api/avaliacoes/{itemEstanteId}` | Edita a nota e o comentário. |
+| `DELETE` | `/api/avaliacoes/{itemEstanteId}` | Exclui a avaliação. |
+
 A documentação interativa, incluindo parâmetros e formatos de requisição e resposta, está disponível pelo Swagger durante a execução da API.
 
 
@@ -247,12 +270,15 @@ O domínio é composto pelas entidades principais:
 - **Leitura:** representa cada ciclo de leitura de um livro.
 - **MetaAnual:** armazena a meta definida para determinado ano.
 - **RegistroProgresso:** armazena o histórico de páginas alcançadas em cada leitura.
+- **Avaliacao:** armazena a nota e o comentário de um livro lido, com relação 1:1 com `ItemEstante`.
 
 A separação entre `ItemEstante` e `Leitura` permite que um livro permaneça uma única vez na estante e tenha vários ciclos de leitura ao longo do tempo.
 
 O status é armazenado na entidade `Leitura`, evitando duplicidade de informações. O status atual é determinado pela leitura mais recente.
 
 A entidade `Leitura` também armazena o progresso atual em páginas por meio da propriedade `ProgressoAtual`. Os registros da entidade `RegistroProgresso` preservam o histórico de evolução da leitura.
+
+A avaliação pertence ao `ItemEstante` (e não à `Leitura`): ela representa a opinião da pessoa sobre o livro, e não sobre um ciclo específico, então uma releitura não cria outra avaliação.
 
 ## 👩‍💻 Integrantes e Contribuições
 
