@@ -18,6 +18,7 @@ public class AppDbContext : DbContext
     public DbSet<DesejoLeitura> DesejosLeitura { get; set; } = null!;
     public DbSet<CategoriaDesejo> CategoriasDesejo { get; set; } = null!;
     public DbSet<RegistroProgresso> RegistrosProgresso { get; set; } = null!;
+    public DbSet<Avaliacao> Avaliacoes { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -130,6 +131,24 @@ public class AppDbContext : DbContext
                 .WithMany(c => c.Desejos)
                 .HasForeignKey(d => d.CategoriaId)
                 .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        // Avaliação: no máximo uma por item da estante.
+        // WithOne() faz o EF criar um índice ÚNICO em ItemEstanteId, e o banco recusa
+        // uma segunda avaliação para o mesmo item (mesmo que o Service falhe em checar).
+        // Cascade: ao retirar o livro da estante, a avaliação dele é apagada junto,
+        // senão a remoção do item falharia por causa da chave estrangeira.
+        modelBuilder.Entity<Avaliacao>(entity =>
+        {
+            entity.HasKey(a => a.Id);
+            entity.Property(a => a.Nota).IsRequired();
+            entity.Property(a => a.Comentario).HasMaxLength(Avaliacao.TamanhoMaximoComentario);
+            entity.Property(a => a.DataAvaliacao).IsRequired();
+
+            entity.HasOne<ItemEstante>()
+                .WithOne()
+                .HasForeignKey<Avaliacao>(a => a.ItemEstanteId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
     }
 }

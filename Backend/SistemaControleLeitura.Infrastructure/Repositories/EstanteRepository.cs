@@ -145,6 +145,12 @@ public class EstanteRepository : IEstanteRepository {
         return resultado;
     }
 
+    public async Task<Avaliacao?> ObterAvaliacaoDoItemAsync(int itemEstanteId) {
+        return await _context.Avaliacoes
+            .AsNoTracking()
+            .FirstOrDefaultAsync(a => a.ItemEstanteId == itemEstanteId);
+    }
+
     public async Task RemoverItemAsync(ItemEstante item) {
         _context.ItensEstante.Remove(item);
 

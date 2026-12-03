@@ -17,6 +17,33 @@ namespace SistemaControleLeitura.Infrastructure.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.14");
 
+            modelBuilder.Entity("SistemaControleLeitura.Domain.Entities.Avaliacao", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Comentario")
+                        .HasMaxLength(2000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("DataAvaliacao")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ItemEstanteId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Nota")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ItemEstanteId")
+                        .IsUnique();
+
+                    b.ToTable("Avaliacoes");
+                });
+
             modelBuilder.Entity("SistemaControleLeitura.Domain.Entities.CategoriaDesejo", b =>
                 {
                     b.Property<int>("Id")
@@ -222,6 +249,15 @@ namespace SistemaControleLeitura.Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("Usuarios");
+                });
+
+            modelBuilder.Entity("SistemaControleLeitura.Domain.Entities.Avaliacao", b =>
+                {
+                    b.HasOne("SistemaControleLeitura.Domain.Entities.ItemEstante", null)
+                        .WithOne()
+                        .HasForeignKey("SistemaControleLeitura.Domain.Entities.Avaliacao", "ItemEstanteId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("SistemaControleLeitura.Domain.Entities.CategoriaDesejo", b =>
