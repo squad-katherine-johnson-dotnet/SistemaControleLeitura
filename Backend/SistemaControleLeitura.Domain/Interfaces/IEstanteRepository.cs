@@ -28,8 +28,11 @@ public interface IEstanteRepository
     Task<List<(ItemEstante Item, Livro Livro, Leitura UltimaLeitura)>>
         ListarEstanteAsync(int usuarioId, StatusLeitura? status, int? ano);
 
+    // Usado na consulta detalhada (H10): devolve a avaliação do item, ou null se não houver.
+    Task<Avaliacao?> ObterAvaliacaoDoItemAsync(int itemEstanteId);
+
     Task RemoverItemAsync(ItemEstante item);
-    
+
     Task AdicionarNovaLeituraAsync(Leitura leitura);
 
     Task SalvarAlteracoesAsync();

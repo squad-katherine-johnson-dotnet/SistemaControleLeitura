@@ -120,6 +120,10 @@ builder.Services.AddScoped<IDesejoLeituraRepository, DesejoLeituraRepository>();
 builder.Services.AddScoped<ICategoriaDesejoService, CategoriaDesejoService>();
 builder.Services.AddScoped<IDesejoLeituraService, DesejoLeituraService>();
 
+// Avaliações
+builder.Services.AddScoped<IAvaliacaoRepository, AvaliacaoRepository>();
+builder.Services.AddScoped<IAvaliacaoService, AvaliacaoService>();
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())

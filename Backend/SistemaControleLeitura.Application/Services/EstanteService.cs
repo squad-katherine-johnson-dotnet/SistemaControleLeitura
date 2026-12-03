@@ -257,6 +257,9 @@ public class EstanteService : IEstanteService
         if (resultado.Item == null || resultado.Livro == null || resultado.UltimaLeitura == null)
             throw new KeyNotFoundException("Livro não encontrado na estante.");
 
+        // H9: se o livro já foi avaliado, a avaliação aparece nos detalhes (objeto opcional).
+        var avaliacao = await _repository.ObterAvaliacaoDoItemAsync(resultado.Item.Id);
+
         return new EstanteItemDetalhesDto
         {
             ItemEstanteId = resultado.Item.Id,
@@ -270,7 +273,13 @@ public class EstanteService : IEstanteService
             DataInicio = resultado.UltimaLeitura.DataInicio,
             DataTermino = resultado.UltimaLeitura.DataTermino,
             ProgressoAtual = resultado.UltimaLeitura.ProgressoAtual,
-            Avaliacao = null
+            Avaliacao = avaliacao == null
+                ? null
+                : new AvaliacaoResumoDto
+                {
+                    Nota = avaliacao.Nota,
+                    Comentario = avaliacao.Comentario
+                }
         };
     }
 
