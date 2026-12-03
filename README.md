@@ -206,6 +206,24 @@ Os endpoints abaixo estão documentados no Swagger. As rotas protegidas exigem a
 | `GET` | `/api/leituras/{id}/progresso` | Consulta o histórico de progresso da leitura. |
 | `DELETE` | `/api/leituras/{id}/progresso/ultimo` | Exclui o registro mais recente de progresso. |
 
+### Categorias de Desejo
+
+| Método | Endpoint | Descrição |
+|---|---|---|
+| `POST` | `/api/categorias-desejo` | Cadastra uma nova categoria de desejo. |
+| `GET` | `/api/categorias-desejo` | Lista as categorias da usuária autenticada. |
+| `PUT` | `/api/categorias-desejo/{id}` | Atualiza uma categoria existente. |
+| `DELETE` | `/api/categorias-desejo/{id}` | Exclui uma categoria, desde que não possua desejos associados. |
+
+### Lista de Desejos
+
+| Método | Endpoint | Descrição |
+|---|---|---|
+| `POST` | `/api/desejos` | Adiciona um livro à lista de desejos. |
+| `GET` | `/api/desejos` | Lista os livros da lista de desejos. |
+| `GET` | `/api/desejos?categoriaId={id}` | Filtra os livros da lista de desejos por categoria. |
+| `DELETE` | `/api/desejos/{id}` | Remove um livro da lista de desejos. |
+
 A documentação interativa, incluindo parâmetros e formatos de requisição e resposta, está disponível pelo Swagger durante a execução da API.
 
 
