@@ -1,0 +1,34 @@
+name: CI
+
+# Roda a cada push na main e em todo Pull Request aberto contra a main.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# O workflow só precisa ler o código.
+permissions:
+  contents: read
+
+jobs:
+  build-e-testes:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v4
+
+      - name: Instalar o .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restaurar dependências
+        run: dotnet restore SistemaControleLeitura.sln
+
+      - name: Compilar
+        run: dotnet build SistemaControleLeitura.sln --configuration Release --no-restore
+
+      - name: Rodar os testes
+        run: dotnet test SistemaControleLeitura.sln --configuration Release --no-build --verbosity normal
