@@ -55,20 +55,21 @@ namespace SistemaControleLeitura.Tests.Api {
         }
 
         [Fact]
-        public async Task AdicionarRegistroAsync_QuandoPaginaInvalida_DeveRetornarBadRequest() {
+        public async Task AdicionarRegistroAsync_QuandoPaginaInvalida_DeveRetornarArgumentException() {
             var dto = new ProgressoRegistroDto { Pagina = 0 };
 
             _serviceMock
                 .Setup(s => s.AdicionarRegistroAsync(1, 1, dto))
                 .ThrowsAsync(new ArgumentException("A página deve ser maior que zero."));
 
-            var resultado = await _progressoController.AdicionarRegistroAsync(1, dto);
+            var excecao = await Assert.ThrowsAsync<ArgumentException>(
+                () => _progressoController.AdicionarRegistroAsync(1, dto));
 
-            var badRequest = Assert.IsType<BadRequestObjectResult>(resultado);
-            var resposta = Assert.IsType<RespostaDto<object>>(badRequest.Value);
+            Assert.Equal("A página deve ser maior que zero.", excecao.Message);
 
-            Assert.False(resposta.Sucesso);
-            Assert.Equal("A página deve ser maior que zero.", resposta.Mensagem);
+            _serviceMock.Verify(
+                s => s.AdicionarRegistroAsync(1, 1, dto),
+                Times.Once);
         }
 
         [Fact]
@@ -128,18 +129,19 @@ namespace SistemaControleLeitura.Tests.Api {
         }
 
         [Fact]
-        public async Task ExcluirRegistroAsync_QuandoNaoExistirRegistro_DeveRetornarBadRequest() {
+        public async Task ExcluirRegistroAsync_QuandoNaoExistirRegistro_DeveRetornarArgumentException() {
             _serviceMock
                 .Setup(s => s.ExcluirRegistroAsync(1, 1))
                 .ThrowsAsync(new ArgumentException("Leitura não possui registro anterior."));
 
-            var resultado = await _progressoController.ExcluirRegistroAsync(1);
+            var excecao = await Assert.ThrowsAsync<ArgumentException>(
+                () => _progressoController.ExcluirRegistroAsync(1));
 
-            var badRequest = Assert.IsType<BadRequestObjectResult>(resultado);
-            var resposta = Assert.IsType<RespostaDto<object>>(badRequest.Value);
+            Assert.Equal("Leitura não possui registro anterior.", excecao.Message);
 
-            Assert.False(resposta.Sucesso);
-            Assert.Equal("Leitura não possui registro anterior.", resposta.Mensagem);
+            _serviceMock.Verify(
+                s => s.ExcluirRegistroAsync(1, 1),
+                Times.Once);
         }
     }
 }

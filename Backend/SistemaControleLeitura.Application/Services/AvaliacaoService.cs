@@ -37,7 +37,7 @@ public class AvaliacaoService : IAvaliacaoService
             dto.ItemEstanteId,
             dto.Nota.Value,
             dto.Comentario,
-            DateTime.Now);
+            DateTime.UtcNow);
 
         // 2. O item precisa existir e ser da usuária (senão 404, sem revelar que existe).
         var (_, ultimaLeitura) = await ObterItemDaUsuarioAsync(dto.ItemEstanteId, usuarioId);

@@ -39,7 +39,7 @@ namespace SistemaControleLeitura.Application.Services {
             var progressoRegistro = new RegistroProgresso(
                 idLeitura,
                 dto.Pagina,
-                DateTime.Now
+                DateTime.UtcNow
                 );
 
             await _progressoRepository.AdicionarRegistroAsync(progressoRegistro);

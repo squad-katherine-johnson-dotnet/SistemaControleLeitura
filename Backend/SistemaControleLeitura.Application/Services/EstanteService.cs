@@ -48,7 +48,7 @@ public class EstanteService : IEstanteService
         var item = new ItemEstante
         {
             LivroId = livroId,
-            DataAdicao = DateTime.Now
+            DataAdicao = DateTime.UtcNow
         };
 
         var leitura = new Leitura

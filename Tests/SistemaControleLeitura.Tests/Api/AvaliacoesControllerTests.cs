@@ -66,13 +66,10 @@ public class AvaliacoesControllerTests
             .Setup(s => s.CadastrarAsync(1, dto))
             .ThrowsAsync(new ArgumentException("A nota deve ser um número inteiro entre 1 e 5."));
 
-        var resultado = await _controller.CadastrarAsync(dto);
+        var excecao = await Assert.ThrowsAsync<ArgumentException>(
+            () => _controller.CadastrarAsync(dto));
 
-        var badRequest = Assert.IsType<BadRequestObjectResult>(resultado);
-        var resposta = Assert.IsType<RespostaDto<object>>(badRequest.Value);
-
-        Assert.False(resposta.Sucesso);
-        Assert.Equal("A nota deve ser um número inteiro entre 1 e 5.", resposta.Mensagem);
+        Assert.Equal("A nota deve ser um número inteiro entre 1 e 5.", excecao.Message);
     }
 
     [Fact]
@@ -83,9 +80,10 @@ public class AvaliacoesControllerTests
             .Setup(s => s.CadastrarAsync(1, dto))
             .ThrowsAsync(new KeyNotFoundException("Livro não encontrado na estante."));
 
-        var resultado = await _controller.CadastrarAsync(dto);
+        var excecao = await Assert.ThrowsAsync<KeyNotFoundException>(
+            () => _controller.CadastrarAsync(dto));
 
-        Assert.IsType<NotFoundObjectResult>(resultado);
+        Assert.Equal("Livro não encontrado na estante.", excecao.Message);
     }
 
     [Fact]
@@ -96,12 +94,10 @@ public class AvaliacoesControllerTests
             .Setup(s => s.CadastrarAsync(1, dto))
             .ThrowsAsync(new InvalidOperationException("Este livro já foi avaliado."));
 
-        var resultado = await _controller.CadastrarAsync(dto);
+        var excecao = await Assert.ThrowsAsync<InvalidOperationException>(
+                () => _controller.CadastrarAsync(dto));
 
-        var conflito = Assert.IsType<ConflictObjectResult>(resultado);
-        var resposta = Assert.IsType<RespostaDto<object>>(conflito.Value);
-
-        Assert.Equal("Este livro já foi avaliado.", resposta.Mensagem);
+        Assert.Equal("Este livro já foi avaliado.", excecao.Message);
     }
 
     // ---------- GET ----------
@@ -128,9 +124,10 @@ public class AvaliacoesControllerTests
             .Setup(s => s.ObterAsync(1, 5))
             .ThrowsAsync(new KeyNotFoundException("Avaliação não encontrada."));
 
-        var resultado = await _controller.ObterAsync(5);
+        var excecao = await Assert.ThrowsAsync<KeyNotFoundException>(
+            () => _controller.ObterAsync(5));
 
-        Assert.IsType<NotFoundObjectResult>(resultado);
+        Assert.Equal("Avaliação não encontrada.", excecao.Message);
     }
 
     [Fact]
@@ -140,9 +137,10 @@ public class AvaliacoesControllerTests
             .Setup(s => s.ObterAsync(1, 0))
             .ThrowsAsync(new ArgumentException("ID do item da estante inválido."));
 
-        var resultado = await _controller.ObterAsync(0);
+        var excecao = await Assert.ThrowsAsync<ArgumentException>(
+               () => _controller.ObterAsync(0));
 
-        Assert.IsType<BadRequestObjectResult>(resultado);
+        Assert.Equal("ID do item da estante inválido.", excecao.Message);
     }
 
     // ---------- PUT ----------
@@ -170,9 +168,10 @@ public class AvaliacoesControllerTests
             .Setup(s => s.EditarAsync(1, 5, dto))
             .ThrowsAsync(new ArgumentException("A nota deve ser um número inteiro entre 1 e 5."));
 
-        var resultado = await _controller.EditarAsync(5, dto);
+        var excecao = await Assert.ThrowsAsync<ArgumentException>(
+            () => _controller.EditarAsync(5, dto));
 
-        Assert.IsType<BadRequestObjectResult>(resultado);
+        Assert.Equal("A nota deve ser um número inteiro entre 1 e 5.", excecao.Message);
     }
 
     [Fact]
@@ -183,9 +182,10 @@ public class AvaliacoesControllerTests
             .Setup(s => s.EditarAsync(1, 5, dto))
             .ThrowsAsync(new KeyNotFoundException("Avaliação não encontrada."));
 
-        var resultado = await _controller.EditarAsync(5, dto);
+        var excecao = await Assert.ThrowsAsync<KeyNotFoundException>(
+            () => _controller.EditarAsync(5, dto));
 
-        Assert.IsType<NotFoundObjectResult>(resultado);
+        Assert.Equal("Avaliação não encontrada.", excecao.Message);
     }
 
     // ---------- DELETE ----------
@@ -212,8 +212,9 @@ public class AvaliacoesControllerTests
             .Setup(s => s.ExcluirAsync(1, 5))
             .ThrowsAsync(new KeyNotFoundException("Avaliação não encontrada."));
 
-        var resultado = await _controller.ExcluirAsync(5);
+        var excecao = await Assert.ThrowsAsync<KeyNotFoundException>(
+            () => _controller.ExcluirAsync(5));
 
-        Assert.IsType<NotFoundObjectResult>(resultado);
+        Assert.Equal("Avaliação não encontrada.", excecao.Message);
     }
 }

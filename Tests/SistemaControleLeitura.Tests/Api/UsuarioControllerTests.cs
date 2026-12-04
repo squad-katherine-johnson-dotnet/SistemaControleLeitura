@@ -60,7 +60,7 @@ namespace SistemaControleLeitura.Tests.Api {
         }
 
         [Fact]
-        public async Task CadastrarUsuarioAsync_QuandoEmailJaCadastrado_DeveRetornarConflict() {
+        public async Task CadastrarUsuarioAsync_QuandoEmailJaCadastrado_DeveRetornarArgumentException() {
 
             var dto = new UsuarioCadastroDto {
                 Nome = "Maria",
@@ -72,15 +72,10 @@ namespace SistemaControleLeitura.Tests.Api {
                 .Setup(s => s.CadastrarUsuarioAsync(dto))
                 .ThrowsAsync(new ArgumentException("Email já cadastrado."));
 
-            var resultado = await _usuarioController.CadastrarUsuarioAsync(dto);
+            var excecao = await Assert.ThrowsAsync<ArgumentException>(
+                () => _usuarioController.CadastrarUsuarioAsync(dto));
 
-            var conflictResult = Assert.IsType<ConflictObjectResult>(resultado);
-
-            var resposta = Assert.IsType<RespostaDto<object>>(conflictResult.Value);
-
-            Assert.False(resposta.Sucesso);
-            Assert.Equal("Email já cadastrado.", resposta.Mensagem);
-            Assert.Null(resposta.Dados);
+            Assert.Equal("Email já cadastrado.", excecao.Message);
 
             _serviceMock.Verify(s => s.CadastrarUsuarioAsync(dto),
                 Times.Once
@@ -88,7 +83,7 @@ namespace SistemaControleLeitura.Tests.Api {
         }
 
         [Fact]
-        public async Task CadastrarUsuarioAsync_QuandoDadosInvalidos_DeveRetornarBadRequest() {
+        public async Task CadastrarUsuarioAsync_QuandoDadosInvalidos_DeveRetornarArgumentException() {
 
             var dto = new UsuarioCadastroDto {
                 Nome = "",
@@ -100,15 +95,10 @@ namespace SistemaControleLeitura.Tests.Api {
                 .Setup(s => s.CadastrarUsuarioAsync(dto))
                 .ThrowsAsync(new ArgumentException("Nome informado é inválido."));
 
-            var resultado = await _usuarioController.CadastrarUsuarioAsync(dto);
+            var excecao = await Assert.ThrowsAsync<ArgumentException>(
+                () => _usuarioController.CadastrarUsuarioAsync(dto));
 
-            var badRequest = Assert.IsType<BadRequestObjectResult>(resultado);
-
-            var resposta = Assert.IsType<RespostaDto<object>>(badRequest.Value);
-
-            Assert.False(resposta.Sucesso);
-            Assert.Equal("Nome informado é inválido.", resposta.Mensagem);
-            Assert.Null(resposta.Dados);
+            Assert.Equal("Nome informado é inválido.", excecao.Message);
 
             _serviceMock.Verify(s => s.CadastrarUsuarioAsync(dto),
                 Times.Once
@@ -217,7 +207,7 @@ namespace SistemaControleLeitura.Tests.Api {
         }
 
         [Fact]
-        public async Task AutenticarUsuarioAsync_QuandoCredenciaisInvalidas_DeveRetornarUnauthorized() {
+        public async Task AutenticarUsuarioAsync_QuandoCredenciaisInvalidas_DeveRetornarUnauthorizedAccessException() {
 
             var loginDto = new LoginDto {
                 Email = "maria@gmail.com",
@@ -227,15 +217,10 @@ namespace SistemaControleLeitura.Tests.Api {
             _serviceMock.Setup(service => service.LoginAsync(loginDto))
                 .ThrowsAsync(new UnauthorizedAccessException("Email ou senha inválidos."));
 
-            var resultado = await _usuarioController.AutenticarUsuarioAsync(loginDto);
+            var excecao = await Assert.ThrowsAsync<UnauthorizedAccessException>(
+                () => _usuarioController.AutenticarUsuarioAsync(loginDto));
 
-            var unauthorizedResult = Assert.IsType<UnauthorizedObjectResult>(resultado);
-            var resposta = Assert.IsType<RespostaDto<object>>(unauthorizedResult.Value);
-
-            Assert.Equal(401, unauthorizedResult.StatusCode);
-            Assert.False(resposta.Sucesso);
-            Assert.Equal("Email ou senha inválidos.", resposta.Mensagem);
-            Assert.Null(resposta.Dados);
+            Assert.Equal("Email ou senha inválidos.", excecao.Message);
 
             _serviceMock.Verify(service => service.LoginAsync(loginDto),
                 Times.Once

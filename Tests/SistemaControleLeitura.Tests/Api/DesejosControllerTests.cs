@@ -8,13 +8,11 @@ using SistemaControleLeitura.Application.Interfaces;
 
 namespace SistemaControleLeitura.Tests.Api;
 
-public class DesejosControllerTests
-{
+public class DesejosControllerTests {
     private readonly Mock<IDesejoLeituraService> _serviceMock;
     private readonly DesejosController _controller;
 
-    public DesejosControllerTests()
-    {
+    public DesejosControllerTests() {
         _serviceMock = new Mock<IDesejoLeituraService>();
         _controller = new DesejosController(_serviceMock.Object);
 
@@ -26,24 +24,20 @@ public class DesejosControllerTests
         var identity = new ClaimsIdentity(claims, "TestAuth");
         var principal = new ClaimsPrincipal(identity);
 
-        _controller.ControllerContext = new ControllerContext
-        {
+        _controller.ControllerContext = new ControllerContext {
             HttpContext = new DefaultHttpContext { User = principal }
         };
     }
 
     [Fact]
-    public async Task Adicionar_QuandoDadosValidos_DeveRetornarCreated()
-    {
-        var dto = new DesejoLeituraCadastroDto
-        {
+    public async Task Adicionar_QuandoDadosValidos_DeveRetornarCreated() {
+        var dto = new DesejoLeituraCadastroDto {
             Titulo = "Dom Casmurro",
             Autor = "Machado de Assis",
             CategoriaId = 10
         };
 
-        var desejo = new DesejoLeituraRespostaDto
-        {
+        var desejo = new DesejoLeituraRespostaDto {
             Id = 1,
             Titulo = "Dom Casmurro",
             Autor = "Machado de Assis",
@@ -75,10 +69,8 @@ public class DesejosControllerTests
     }
 
     [Fact]
-    public async Task Adicionar_QuandoDadosInvalidos_DeveRetornarBadRequest()
-    {
-        var dto = new DesejoLeituraCadastroDto
-        {
+    public async Task Adicionar_QuandoDadosInvalidos_DeveRetornarArgumentException() {
+        var dto = new DesejoLeituraCadastroDto {
             Titulo = "",
             Autor = "Machado de Assis",
             CategoriaId = 10
@@ -88,21 +80,15 @@ public class DesejosControllerTests
             .Setup(s => s.AdicionarAsync(1, dto))
             .ThrowsAsync(new ArgumentException("O título é obrigatório."));
 
-        var resultado = await _controller.Adicionar(dto);
+        var excecao = await Assert.ThrowsAsync<ArgumentException>(
+            () => _controller.Adicionar(dto));
 
-        var badRequest = Assert.IsType<BadRequestObjectResult>(resultado);
-        var resposta = Assert.IsType<RespostaDto<object>>(badRequest.Value);
-
-        Assert.Equal(400, badRequest.StatusCode);
-        Assert.False(resposta.Sucesso);
-        Assert.Equal("O título é obrigatório.", resposta.Mensagem);
+        Assert.Equal("O título é obrigatório.", excecao.Message);
     }
 
     [Fact]
-    public async Task Adicionar_QuandoCategoriaNaoExisteOuNaoPertenceAoUsuario_DeveRetornarNotFound()
-    {
-        var dto = new DesejoLeituraCadastroDto
-        {
+    public async Task Adicionar_QuandoCategoriaNaoExisteOuNaoPertenceAoUsuario_DeveRetornarKeyNotFoundException() {
+        var dto = new DesejoLeituraCadastroDto {
             Titulo = "Dom Casmurro",
             Autor = "Machado de Assis",
             CategoriaId = 99
@@ -112,21 +98,15 @@ public class DesejosControllerTests
             .Setup(s => s.AdicionarAsync(1, dto))
             .ThrowsAsync(new KeyNotFoundException("Categoria não encontrada."));
 
-        var resultado = await _controller.Adicionar(dto);
+        var excecao = await Assert.ThrowsAsync<KeyNotFoundException>(
+            () => _controller.Adicionar(dto));
 
-        var notFound = Assert.IsType<NotFoundObjectResult>(resultado);
-        var resposta = Assert.IsType<RespostaDto<object>>(notFound.Value);
-
-        Assert.Equal(404, notFound.StatusCode);
-        Assert.False(resposta.Sucesso);
-        Assert.Equal("Categoria não encontrada.", resposta.Mensagem);
+        Assert.Equal("Categoria não encontrada.", excecao.Message);
     }
 
     [Fact]
-    public async Task Adicionar_QuandoTituloDuplicado_DeveRetornarConflict()
-    {
-        var dto = new DesejoLeituraCadastroDto
-        {
+    public async Task Adicionar_QuandoTituloDuplicado_DeveRetornarInvalidOperationException() {
+        var dto = new DesejoLeituraCadastroDto {
             Titulo = "Dom Casmurro",
             Autor = "Machado de Assis",
             CategoriaId = 10
@@ -137,21 +117,16 @@ public class DesejosControllerTests
             .ThrowsAsync(new InvalidOperationException(
                 "Este livro já está na sua lista de desejos."));
 
-        var resultado = await _controller.Adicionar(dto);
+        var excecao = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => _controller.Adicionar(dto));
 
-        var conflict = Assert.IsType<ConflictObjectResult>(resultado);
-        var resposta = Assert.IsType<RespostaDto<object>>(conflict.Value);
-
-        Assert.Equal(409, conflict.StatusCode);
-        Assert.False(resposta.Sucesso);
         Assert.Equal(
             "Este livro já está na sua lista de desejos.",
-            resposta.Mensagem);
+            excecao.Message);
     }
 
     [Fact]
-    public async Task Listar_QuandoExistiremDesejos_DeveRetornarOk()
-    {
+    public async Task Listar_QuandoExistiremDesejos_DeveRetornarOk() {
         var desejos = new List<DesejoLeituraRespostaDto>
         {
             new()
@@ -195,8 +170,7 @@ public class DesejosControllerTests
     }
 
     [Fact]
-    public async Task Listar_QuandoNaoExistiremDesejos_DeveRetornarListaVazia()
-    {
+    public async Task Listar_QuandoNaoExistiremDesejos_DeveRetornarListaVazia() {
         _serviceMock
             .Setup(s => s.ListarAsync(1, null))
             .ReturnsAsync(new List<DesejoLeituraRespostaDto>());
@@ -213,8 +187,7 @@ public class DesejosControllerTests
     }
 
     [Fact]
-    public async Task Listar_QuandoFiltrarPorCategoria_DeveEnviarCategoriaAoService()
-    {
+    public async Task Listar_QuandoFiltrarPorCategoria_DeveEnviarCategoriaAoService() {
         var desejos = new List<DesejoLeituraRespostaDto>
         {
             new()
@@ -240,48 +213,37 @@ public class DesejosControllerTests
 
         Assert.True(resposta.Sucesso);
         Assert.Single(resposta.Dados!);
-        Assert.Equal(10, resposta.Dados[0].CategoriaId);
+        Assert.Equal(10, resposta.Dados![0].CategoriaId);
 
         _serviceMock.Verify(s => s.ListarAsync(1, 10), Times.Once);
     }
 
     [Fact]
-    public async Task Listar_QuandoCategoriaInvalida_DeveRetornarBadRequest()
-    {
+    public async Task Listar_QuandoCategoriaInvalida_DeveRetornarArgumentException() {
         _serviceMock
             .Setup(s => s.ListarAsync(1, 0))
             .ThrowsAsync(new ArgumentException("Categoria inválida."));
 
-        var resultado = await _controller.Listar(0);
+        var excecao = await Assert.ThrowsAsync<ArgumentException>(
+            () => _controller.Listar(0));
 
-        var badRequest = Assert.IsType<BadRequestObjectResult>(resultado);
-        var resposta = Assert.IsType<RespostaDto<object>>(badRequest.Value);
-
-        Assert.Equal(400, badRequest.StatusCode);
-        Assert.False(resposta.Sucesso);
-        Assert.Equal("Categoria inválida.", resposta.Mensagem);
+        Assert.Equal("Categoria inválida.", excecao.Message);
     }
 
     [Fact]
-    public async Task Listar_QuandoCategoriaNaoPertenceAoUsuario_DeveRetornarNotFound()
-    {
+    public async Task Listar_QuandoCategoriaNaoPertenceAoUsuario_DeveRetornarKeyNotFoundException() {
         _serviceMock
             .Setup(s => s.ListarAsync(1, 99))
             .ThrowsAsync(new KeyNotFoundException("Categoria não encontrada."));
 
-        var resultado = await _controller.Listar(99);
+        var excecao = await Assert.ThrowsAsync<KeyNotFoundException>(
+            () => _controller.Listar(99));
 
-        var notFound = Assert.IsType<NotFoundObjectResult>(resultado);
-        var resposta = Assert.IsType<RespostaDto<object>>(notFound.Value);
-
-        Assert.Equal(404, notFound.StatusCode);
-        Assert.False(resposta.Sucesso);
-        Assert.Equal("Categoria não encontrada.", resposta.Mensagem);
+        Assert.Equal("Categoria não encontrada.", excecao.Message);
     }
 
     [Fact]
-    public async Task Remover_QuandoDesejoExiste_DeveRetornarOk()
-    {
+    public async Task Remover_QuandoDesejoExiste_DeveRetornarOk() {
         _serviceMock
             .Setup(s => s.RemoverAsync(1, 5))
             .Returns(Task.CompletedTask);
@@ -299,19 +261,14 @@ public class DesejosControllerTests
     }
 
     [Fact]
-    public async Task Remover_QuandoDesejoNaoExisteOuNaoPertenceAoUsuario_DeveRetornarNotFound()
-    {
+    public async Task Remover_QuandoDesejoNaoExisteOuNaoPertenceAoUsuario_DeveRetornarKeyNotFoundException() {
         _serviceMock
             .Setup(s => s.RemoverAsync(1, 99))
             .ThrowsAsync(new KeyNotFoundException("Desejo não encontrado."));
 
-        var resultado = await _controller.Remover(99);
+        var excecao = await Assert.ThrowsAsync<KeyNotFoundException>(
+            () => _controller.Remover(99));
 
-        var notFound = Assert.IsType<NotFoundObjectResult>(resultado);
-        var resposta = Assert.IsType<RespostaDto<object>>(notFound.Value);
-
-        Assert.Equal(404, notFound.StatusCode);
-        Assert.False(resposta.Sucesso);
-        Assert.Equal("Desejo não encontrado.", resposta.Mensagem);
+        Assert.Equal("Desejo não encontrado.", excecao.Message);
     }
 }
