@@ -62,7 +62,8 @@ builder.Services.AddSwaggerGen(options => {
 var connectionString = builder.Configuration.GetConnectionString("LeituraDb")
     ?? throw new InvalidOperationException("A connection string 'LeituraDb' não foi encontrada.");
 
-builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlite(connectionString));
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseNpgsql(connectionString));
 
 var secretKey = builder.Configuration["Jwt:SecretKey"]
     ?? throw new InvalidOperationException("A chave secreta do JWT não foi configurada.");
