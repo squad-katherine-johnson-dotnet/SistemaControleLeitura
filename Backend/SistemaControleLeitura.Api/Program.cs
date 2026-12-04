@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
+using SistemaControleLeitura.Api.Handlers;
 using SistemaControleLeitura.Application.DTOs;
 using SistemaControleLeitura.Application.Interfaces;
 using SistemaControleLeitura.Application.Services;
@@ -20,15 +21,26 @@ builder.Services
     .ConfigureApiBehaviorOptions(options => {
         options.InvalidModelStateResponseFactory = context => {
 
+            var mensagens = context.ModelState
+                .Where(entrada => entrada.Value?.Errors.Count > 0)
+                .SelectMany(entrada => entrada.Value!.Errors)
+                .Select(erro => string.IsNullOrWhiteSpace(erro.ErrorMessage)
+                    ? "O valor informado é inválido."
+                    : erro.ErrorMessage)
+                .Distinct();
+
             var resposta = new RespostaDto<object> {
                 Sucesso = false,
-                Mensagem = "Os dados enviados são inválidos. Verifique os campos e tente novamente.",
+                Mensagem = string.Join(" ", mensagens),
                 Dados = null
             };
 
             return new BadRequestObjectResult(resposta);
         };
     });
+
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddProblemDetails();
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options => {
@@ -125,6 +137,8 @@ builder.Services.AddScoped<IAvaliacaoRepository, AvaliacaoRepository>();
 builder.Services.AddScoped<IAvaliacaoService, AvaliacaoService>();
 
 var app = builder.Build();
+
+app.UseExceptionHandler();
 
 if (app.Environment.IsDevelopment())
 {

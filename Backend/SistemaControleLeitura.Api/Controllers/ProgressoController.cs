@@ -19,106 +19,53 @@ namespace SistemaControleLeitura.Api.Controllers {
         [HttpPost("{idLeitura:int}/progresso")]
         public async Task<IActionResult> AdicionarRegistroAsync(int idLeitura, [FromBody] ProgressoRegistroDto dto) {
 
-            try {
-                var progresso = await _progressoService.AdicionarRegistroAsync(idLeitura, base.UsuarioId, dto);
+            var progresso = await _progressoService.AdicionarRegistroAsync(idLeitura, base.UsuarioId, dto);
 
-                var respostaPadrao = new RespostaDto<ProgressoRespostaDto> {
-                    Sucesso = true,
-                    Mensagem = "Progresso registrado com sucesso!",
-                    Dados = progresso
-                };
+            var respostaPadrao = new RespostaDto<ProgressoRespostaDto> {
+                Sucesso = true,
+                Mensagem = "Progresso registrado com sucesso!",
+                Dados = progresso
+            };
 
-                return StatusCode(201, respostaPadrao);
-            }
-            catch (KeyNotFoundException ex) {
-
-                var resposta = new RespostaDto<object> {
-                    Sucesso = false,
-                    Mensagem = ex.Message
-                };
-
-                return NotFound(resposta);
-            }
-            catch (ArgumentException ex) {
-
-                var resposta = new RespostaDto<object> {
-                    Sucesso = false,
-                    Mensagem = ex.Message
-                };
-
-                return BadRequest(resposta);
-            }
+            return StatusCode(201, respostaPadrao);
         }
 
         [HttpGet("{idLeitura:int}/progresso")]
         public async Task<IActionResult> ObterHistoricoAsync(int idLeitura) {
 
-            try {
+            var historico = await _progressoService.ObterHistoricoAsync(idLeitura, base.UsuarioId);
 
-                var historico = await _progressoService.ObterHistoricoAsync(idLeitura, base.UsuarioId);
-
-                if (!historico.Any()) {
-                    var respostaVazia = new RespostaDto<List<ProgressoRespostaDto>> {
-                        Sucesso = true,
-                        Mensagem = "Nenhum registro encontrado.",
-                        Dados = new List<ProgressoRespostaDto>()
-                    };
-
-                    return Ok(respostaVazia);
-                }
-
-                var respostaPadrao = new RespostaDto<List<ProgressoRespostaDto>> {
+            if (!historico.Any()) {
+                var respostaVazia = new RespostaDto<List<ProgressoRespostaDto>> {
                     Sucesso = true,
-                    Mensagem = "Registros de progresso encontrados!",
-                    Dados = historico
+                    Mensagem = "Nenhum registro encontrado.",
+                    Dados = new List<ProgressoRespostaDto>()
                 };
 
-                return Ok(respostaPadrao);
+                return Ok(respostaVazia);
             }
-            catch (KeyNotFoundException ex) {
 
-                var resposta = new RespostaDto<object> {
-                    Sucesso = false,
-                    Mensagem = ex.Message
-                };
+            var respostaPadrao = new RespostaDto<List<ProgressoRespostaDto>> {
+                Sucesso = true,
+                Mensagem = "Registros de progresso encontrados!",
+                Dados = historico
+            };
 
-                return NotFound(resposta);
-            }
+            return Ok(respostaPadrao);
         }
 
         [HttpDelete("{idLeitura:int}/progresso/ultimo")]
         public async Task<IActionResult> ExcluirRegistroAsync(int idLeitura) {
 
-            try {
+            await _progressoService.ExcluirRegistroAsync(idLeitura, base.UsuarioId);
 
-                await _progressoService.ExcluirRegistroAsync(idLeitura, base.UsuarioId);
+            var respostaPadrao = new RespostaDto<object> {
+                Sucesso = true,
+                Mensagem = "Último registro de progresso excluído com sucesso!",
+                Dados = null
+            };
 
-                var respostaPadrao = new RespostaDto<object> {
-                    Sucesso = true,
-                    Mensagem = "Último registro de progresso excluído com sucesso!",
-                    Dados = null
-                };
-
-                return Ok(respostaPadrao);
-            }
-            catch (KeyNotFoundException ex) {
-
-                var resposta = new RespostaDto<object> {
-                    Sucesso = false,
-                    Mensagem = ex.Message
-                };
-
-                return NotFound(resposta);
-            }
-            catch (ArgumentException ex) {
-
-                var resposta = new RespostaDto<object> {
-                    Sucesso = false,
-                    Mensagem = ex.Message
-                };
-
-                return BadRequest(resposta);
-            }
+            return Ok(respostaPadrao);
         }
     }
 }

@@ -71,38 +71,28 @@ public class EstanteControllerTests
     }
 
     [Fact]
-    public async Task ObterDetalhesItemAsync_QuandoIdInvalido_DeveRetornarBadRequest()
+    public async Task ObterDetalhesItemAsync_QuandoIdInvalido_DeveRetornarArgumentException()
     {
         _serviceMock
             .Setup(s => s.ObterDetalhesItemAsync(0, 1))
             .ThrowsAsync(new ArgumentException("ID do item da estante inválido."));
 
-        var resultado = await _controller.ObterDetalhesItemAsync(0);
+        var excecao = await Assert.ThrowsAsync<ArgumentException>(
+            () => _controller.ObterDetalhesItemAsync(0));
 
-        var badRequest = Assert.IsType<BadRequestObjectResult>(resultado);
-        var resposta = Assert.IsType<RespostaDto<object>>(badRequest.Value);
-
-        Assert.Equal(400, badRequest.StatusCode);
-        Assert.False(resposta.Sucesso);
-        Assert.Equal("ID do item da estante inválido.", resposta.Mensagem);
-        Assert.Null(resposta.Dados);
+        Assert.Equal("ID do item da estante inválido.", excecao.Message);
     }
 
     [Fact]
-    public async Task ObterDetalhesItemAsync_QuandoItemNaoEncontrado_DeveRetornarNotFound()
+    public async Task ObterDetalhesItemAsync_QuandoItemNaoEncontrado_DeveRetornarKeyNotFoundException()
     {
         _serviceMock
             .Setup(s => s.ObterDetalhesItemAsync(99, 1))
             .ThrowsAsync(new KeyNotFoundException("Livro não encontrado na estante."));
 
-        var resultado = await _controller.ObterDetalhesItemAsync(99);
+        var excecao = await Assert.ThrowsAsync<KeyNotFoundException>(
+            () => _controller.ObterDetalhesItemAsync(99));
 
-        var notFound = Assert.IsType<NotFoundObjectResult>(resultado);
-        var resposta = Assert.IsType<RespostaDto<object>>(notFound.Value);
-
-        Assert.Equal(404, notFound.StatusCode);
-        Assert.False(resposta.Sucesso);
-        Assert.Equal("Livro não encontrado na estante.", resposta.Mensagem);
-        Assert.Null(resposta.Dados);
+        Assert.Equal("Livro não encontrado na estante.", excecao.Message);
     }
 }

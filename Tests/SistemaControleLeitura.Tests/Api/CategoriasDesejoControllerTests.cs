@@ -68,7 +68,7 @@ public class CategoriasDesejoControllerTests
     }
 
     [Fact]
-    public async Task Criar_QuandoDadosInvalidos_DeveRetornarBadRequest()
+    public async Task Criar_QuandoDadosInvalidos_DeveRetornarArgumentException()
     {
         var dto = new CategoriaDesejoCadastroDto
         {
@@ -79,15 +79,10 @@ public class CategoriasDesejoControllerTests
             .Setup(s => s.CriarAsync(1, dto))
             .ThrowsAsync(new ArgumentException("Nome da categoria inválido."));
 
-        var resultado = await _controller.Criar(dto);
+        var excecao = await Assert.ThrowsAsync<ArgumentException>(
+            () => _controller.Criar(dto));
 
-        var badRequest = Assert.IsType<BadRequestObjectResult>(resultado);
-        var resposta = Assert.IsType<RespostaDto<object>>(badRequest.Value);
-
-        Assert.Equal(400, badRequest.StatusCode);
-        Assert.False(resposta.Sucesso);
-        Assert.Equal("Nome da categoria inválido.", resposta.Mensagem);
-        Assert.Null(resposta.Dados);
+        Assert.Equal("Nome da categoria inválido.", excecao.Message);
     }
 
     [Fact]
@@ -170,7 +165,7 @@ public class CategoriasDesejoControllerTests
     }
 
     [Fact]
-    public async Task Editar_QuandoDadosInvalidos_DeveRetornarBadRequest()
+    public async Task Editar_QuandoDadosInvalidos_DeveRetornarArgumentException()
     {
         var dto = new CategoriaDesejoCadastroDto
         {
@@ -181,18 +176,14 @@ public class CategoriasDesejoControllerTests
             .Setup(s => s.EditarAsync(1, 5, dto))
             .ThrowsAsync(new ArgumentException("Nome da categoria inválido."));
 
-        var resultado = await _controller.Editar(5, dto);
+        var excecao = await Assert.ThrowsAsync<ArgumentException>(
+            () => _controller.Editar(5, dto));
 
-        var badRequest = Assert.IsType<BadRequestObjectResult>(resultado);
-        var resposta = Assert.IsType<RespostaDto<object>>(badRequest.Value);
-
-        Assert.Equal(400, badRequest.StatusCode);
-        Assert.False(resposta.Sucesso);
-        Assert.Equal("Nome da categoria inválido.", resposta.Mensagem);
+        Assert.Equal("Nome da categoria inválido.", excecao.Message);
     }
 
     [Fact]
-    public async Task Editar_QuandoCategoriaNaoExiste_DeveRetornarNotFound()
+    public async Task Editar_QuandoCategoriaNaoExiste_DeveRetornarKeyNotFoundException()
     {
         var dto = new CategoriaDesejoCadastroDto
         {
@@ -203,14 +194,10 @@ public class CategoriasDesejoControllerTests
             .Setup(s => s.EditarAsync(1, 99, dto))
             .ThrowsAsync(new KeyNotFoundException("Categoria não encontrada."));
 
-        var resultado = await _controller.Editar(99, dto);
+        var excecao = await Assert.ThrowsAsync<KeyNotFoundException>(
+            () => _controller.Editar(99, dto));
 
-        var notFound = Assert.IsType<NotFoundObjectResult>(resultado);
-        var resposta = Assert.IsType<RespostaDto<object>>(notFound.Value);
-
-        Assert.Equal(404, notFound.StatusCode);
-        Assert.False(resposta.Sucesso);
-        Assert.Equal("Categoria não encontrada.", resposta.Mensagem);
+        Assert.Equal("Categoria não encontrada.", excecao.Message);
     }
 
     [Fact]
@@ -233,39 +220,31 @@ public class CategoriasDesejoControllerTests
     }
 
     [Fact]
-    public async Task Excluir_QuandoCategoriaNaoExiste_DeveRetornarNotFound()
+    public async Task Excluir_QuandoCategoriaNaoExiste_DeveRetornarKeyNotFoundException()
     {
         _serviceMock
             .Setup(s => s.ExcluirAsync(1, 99))
             .ThrowsAsync(new KeyNotFoundException("Categoria não encontrada."));
 
-        var resultado = await _controller.Excluir(99);
+        var excecao = await Assert.ThrowsAsync<KeyNotFoundException>(
+            () => _controller.Excluir(99));
 
-        var notFound = Assert.IsType<NotFoundObjectResult>(resultado);
-        var resposta = Assert.IsType<RespostaDto<object>>(notFound.Value);
-
-        Assert.Equal(404, notFound.StatusCode);
-        Assert.False(resposta.Sucesso);
-        Assert.Equal("Categoria não encontrada.", resposta.Mensagem);
+        Assert.Equal("Categoria não encontrada.", excecao.Message);
     }
 
     [Fact]
-    public async Task Excluir_QuandoCategoriaPossuiDesejos_DeveRetornarConflict()
+    public async Task Excluir_QuandoCategoriaPossuiDesejos_DeveRetornarInvalidOperationException()
     {
         _serviceMock
             .Setup(s => s.ExcluirAsync(1, 5))
             .ThrowsAsync(new InvalidOperationException(
                 "Não é possível excluir uma categoria que possui desejos."));
 
-        var resultado = await _controller.Excluir(5);
+        var excecao = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => _controller.Excluir(5));
 
-        var conflict = Assert.IsType<ConflictObjectResult>(resultado);
-        var resposta = Assert.IsType<RespostaDto<object>>(conflict.Value);
-
-        Assert.Equal(409, conflict.StatusCode);
-        Assert.False(resposta.Sucesso);
         Assert.Equal(
             "Não é possível excluir uma categoria que possui desejos.",
-            resposta.Mensagem);
+            excecao.Message);
     }
 }

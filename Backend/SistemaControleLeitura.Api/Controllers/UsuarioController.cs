@@ -20,37 +20,22 @@ namespace SistemaControleLeitura.Api.Controllers {
         [AllowAnonymous]
         public async Task<IActionResult> CadastrarUsuarioAsync([FromBody] UsuarioCadastroDto usuarioDto) {
 
-            try {
+            var usuarioCriado = await _usuarioService.CadastrarUsuarioAsync(usuarioDto);
 
-                var usuarioCriado = await _usuarioService.CadastrarUsuarioAsync(usuarioDto);
-
-                var respostaUsuario = new UsuarioRespostaDto {
-                    Id = usuarioCriado.Id,
-                    Nome = usuarioCriado.Nome,
-                    Email = usuarioCriado.Email
-                };
+            var respostaUsuario = new UsuarioRespostaDto {
+                Id = usuarioCriado.Id,
+                Nome = usuarioCriado.Nome,
+                Email = usuarioCriado.Email
+            };
 
 
-                var respostaPadrao = new RespostaDto<UsuarioRespostaDto> {
-                    Sucesso = true,
-                    Mensagem = "Usuário cadastrado com sucesso.",
-                    Dados = respostaUsuario
-                };
+            var respostaPadrao = new RespostaDto<UsuarioRespostaDto> {
+                Sucesso = true,
+                Mensagem = "Usuário cadastrado com sucesso.",
+                Dados = respostaUsuario
+            };
 
-                return StatusCode(201, respostaPadrao);
-            }
-            catch (ArgumentException ex) {
-
-                var resposta = new RespostaDto<object> {
-                    Sucesso = false,
-                    Mensagem = ex.Message
-                };
-
-                if (ex.Message == "Email já cadastrado.")
-                    return Conflict(resposta);
-
-                return BadRequest(resposta);
-            }
+            return StatusCode(201, respostaPadrao);
         }
 
         [NonAction]
@@ -87,26 +72,15 @@ namespace SistemaControleLeitura.Api.Controllers {
         [AllowAnonymous]
         public async Task<IActionResult> AutenticarUsuarioAsync([FromBody] LoginDto loginDto) {
 
-            try {
-                var login = await _usuarioService.LoginAsync(loginDto);
+            var login = await _usuarioService.LoginAsync(loginDto);
 
-                var resposta = new RespostaDto<LoginRespostaDto>() {
-                    Sucesso = true,
-                    Mensagem = "Login realizado com sucesso.",
-                    Dados = login
-                };
+            var resposta = new RespostaDto<LoginRespostaDto>() {
+                Sucesso = true,
+                Mensagem = "Login realizado com sucesso.",
+                Dados = login
+            };
 
-                return Ok(resposta);
-            }
-            catch (UnauthorizedAccessException ex) {
-
-                var resposta = new RespostaDto<object> {
-                    Sucesso = false,
-                    Mensagem = ex.Message
-                };
-
-                return Unauthorized(resposta);
-            }
+            return Ok(resposta);
         }
     }
 }
