@@ -142,6 +142,31 @@ dotnet run --project Backend/SistemaControleLeitura.Api
 
 Com a API em execução, acesse `/swagger` no endereço informado pelo terminal para consultar a documentação e testar os endpoints.
 
+## 🚀 Publicação da API
+
+A API do Sistema de Controle de Leitura está publicada na plataforma Render e utiliza PostgreSQL como banco de dados em produção.
+
+### URLs de acesso
+
+- **API:** https://sistemacontroleleitura.onrender.com
+- **Swagger:** https://sistemacontroleleitura.onrender.com/swagger
+
+### Tecnologias de publicação
+
+- .NET 10
+- Docker
+- PostgreSQL
+- Render
+- GitHub Actions
+
+### Como testar a API
+
+1. Acesse a documentação pelo endereço público do Swagger.
+2. Localize o endpoint `POST /api/autenticacao/login`.
+3. Informe as credenciais de uma usuária cadastrada para obter o token JWT.
+4. Clique em `Authorize` e informe o token.
+5. Utilize os endpoints disponíveis para testar as funcionalidades da aplicação.
+
 ## 📌 Regras de Negócio
 
 - O fluxo de leitura segue a ordem **Quero ler → Lendo → Lido**.
